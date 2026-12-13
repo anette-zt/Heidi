@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Ti, Mi Amor ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Dancing Script para títulos románticos y Lora para lectura elegante -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos personalizados para animaciones 3D del sobre y atmósfera romántica */
+        :root {
+            --purple-dark: #2d1447;
+            --purple-mid: #432166;
+            --purple-light: #5e3582;
+            --pink-envelope-front: #f8a5c2;
+            --pink-envelope-side: #f78fb3;
+            --pink-envelope-flap: #f368e0;
+            --pink-envelope-dark: #e66797;
+            --paper-bg: #fff9fb;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at top center, var(--purple-light) 0%, var(--purple-mid) 45%, var(--purple-dark) 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-handwriting {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .font-serif-letter {
+            font-family: 'Lora', serif;
+        }
+
+        /* Partículas flotantes de fondo */
+        .floating-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatUp linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) scale(0.6) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.55;
+            }
+            85% {
+                opacity: 0.45;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.1) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Contenedor del sobre con perspectiva 3D */
+        .envelope-scene {
+            perspective: 1200px;
+            z-index: 10;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: min(330px, 88vw);
+            height: min(220px, 58vw);
+            background: #e05688;
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 25px 50px -12px rgba(15, 5, 28, 0.75), 0 0 30px rgba(248, 165, 194, 0.25);
+            cursor: pointer;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .envelope-wrapper:hover:not(.is-open) {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 32px 60px -12px rgba(15, 5, 28, 0.85), 0 0 40px rgba(248, 165, 194, 0.45);
+        }
+
+        /* Carta en miniatura dentro del sobre antes de desplegarse */
+        .mini-letter-peek {
+            position: absolute;
+            bottom: 8px;
+            left: 5%;
+            width: 90%;
+            height: 88%;
+            background: var(--paper-bg);
+            border-radius: 10px;
+            z-index: 2;
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 18px;
+        }
+
+        /* Solapas laterales e inferior del sobre usando clip-path */
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            border-radius: 0 0 16px 16px;
+            overflow: hidden;
+        }
+
+        .pocket-left {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #f8a5c2 0%, #f58ab0 100%);
+            clip-path: polygon(0 0, 52% 52%, 0 100%);
+        }
+
+        .pocket-right {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(225deg, #f8a5c2 0%, #f58ab0 100%);
+            clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+        }
+
+        .pocket-bottom {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, #f78fb3 0%, #f9b4cc 100%);
+            clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+            filter: drop-shadow(0 -3px 6px rgba(138, 35, 74, 0.18));
+        }
+
+        /* Solapa superior triangular que gira en 3D */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 58%;
+            background: linear-gradient(180deg, #ff9ec0 0%, #f67ca8 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.3s;
+            z-index: 4;
+            filter: drop-shadow(0 5px 8px rgba(94, 21, 52, 0.25));
+        }
+
+        /* Sello de corazón central */
+        .wax-seal {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            transition: transform 0.4s ease, opacity 0.3s ease;
+            animation: heartbeat 2.2s infinite ease-in-out;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            15% { transform: translate(-50%, -50%) scale(1.1); }
+            30% { transform: translate(-50%, -50%) scale(1); }
+            45% { transform: translate(-50%, -50%) scale(1.08); }
+            60% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* Estados cuando se abre el sobre */
+        .envelope-wrapper.is-open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-wrapper.is-open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.4);
+            pointer-events: none;
+        }
+
+        .envelope-wrapper.is-open .mini-letter-peek {
+            transform: translateY(-75px);
+        }
+
+        /* Modal/Vista expandida de la carta abierta */
+        .letter-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: rgba(24, 9, 41, 0.55);
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease;
+        }
+
+        .letter-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .letter-paper {
+            background-color: #fff9fb;
+            background-image: 
+                radial-gradient(#f8a5c226 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 240, 245, 0.4), rgba(255, 255, 255, 0.9));
+            background-size: 20px 20px, 100% 100%;
+            transform: translateY(60px) scale(0.82);
+            opacity: 0;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+            box-shadow: 0 25px 60px rgba(18, 6, 33, 0.65), 0 0 0 1px rgba(248, 165, 194, 0.45);
+        }
+
+        .letter-modal.active .letter-paper {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        /* Scrollbar sutil dentro de la carta en pantallas pequeñas */
+        .letter-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .letter-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .letter-scroll::-webkit-scrollbar-thumb {
+            background: #f8a5c2;
+            border-radius: 9999px;
+        }
+
+        /* Modo edición */
+        [contenteditable="true"] {
+            outline: 2px dashed #e05688;
+            outline-offset: 4px;
+            border-radius: 6px;
+            background-color: rgba(248, 165, 194, 0.12);
+            user-select: text;
+        }
+
+        /* Explosión de corazones al abrir */
+        .burst-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            animation: burstFly 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes burstFly {
+            0% {
+                transform: translate(-50%, -50%) scale(0.4);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen relative p-4">
+
+    <!-- Contenedor de partículas ambientales de fondo -->
+    <div id="particles-container" aria-hidden="true"></div>
+
+    <!-- Encabezado sutil sobre el sobre -->
+    <header id="intro-header" class="text-center mb-8 z-10 transition-all duration-500">
+        <p class="text-pink-200/90 text-xs sm:text-sm uppercase tracking-[0.25em] mb-2 font-medium">
+            3 Meses Juntas 💜💖
+        </p>
+        <h1 class="font-handwriting text-4xl sm:text-5xl text-white drop-shadow-[0_2px_10px_rgba(248,165,194,0.45)]">
+            Una carta para ti, Heidi
+        </h1>
+    </header>
+
+    <!-- Escena principal del Sobre Rosa -->
+    <main class="envelope-scene flex flex-col items-center justify-center my-2">
+        <div id="envelope" class="envelope-wrapper" role="button" tabindex="0" aria-label="Abrir sobre de carta de amor para Heidi">
+            <!-- Solapa superior -->
+            <div class="envelope-flap"></div>
+
+            <!-- Carta asomándose desde adentro -->
+            <div class="mini-letter-peek">
+                <div class="w-10 h-1 bg-pink-200 rounded-full mb-2"></div>
+                <span class="font-handwriting text-pink-500 text-lg">Para mi persona favorita...</span>
+            </div>
+
+            <!-- Cuerpo frontal del sobre -->
+            <div class="envelope-pocket">
+                <div class="pocket-left"></div>
+                <div class="pocket-right"></div>
+                <div class="pocket-bottom"></div>
+            </div>
+
+            <!-- Sello de corazón interactivo -->
+            <div class="wax-seal flex flex-col items-center">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-rose-400 via-pink-500 to-purple-600 shadow-[0_6px_20px_rgba(159,18,57,0.5)] border-2 border-pink-200/85 flex flex-col items-center justify-center text-white px-1 text-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 sm:w-7 sm:h-7 fill-white drop-shadow mb-0.5" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    <span class="text-[10px] sm:text-[11px] font-bold tracking-wide leading-tight">Para Heidi 💜</span>
+                </div>
+            </div>
+        </div>
+
+        <p id="tap-hint" class="mt-7 text-pink-200/85 text-xs sm:text-sm animate-pulse tracking-wide">
+            Toca el sobre para abrirlo 💌
+        </p>
+    </main>
+
+    <!-- Carta Expandida (Modal centrado) -->
+    <section id="letter-modal" class="letter-modal" aria-hidden="true">
+        <article class="letter-paper relative w-full max-w-lg max-h-[88vh] rounded-3xl p-6 sm:p-10 flex flex-col overflow-hidden">
+            
+            <!-- Adornos florales / corazones en las esquinas -->
+            <svg class="absolute top-3 left-3 w-10 h-10 text-pink-300/70 pointer-events-none" viewBox="0 0 64 64" fill="currentColor">
+                <path d="M14 28c-4-6 2-14 8-10 2-6 12-6 12 2 6-2 10 6 4 10 4 6-4 12-10 8-4 6-14 2-10-4-6 0-8-4-4-6z" opacity="0.45"/>
+                <path d="M22 36c-2.5-3.8 1.2-8.8 5-6.2 1.2-3.8 7.5-3.8 7.5 1.2 3.8-1.2 6.2 3.8 2.5 6.2 2.5 3.8-2.5 7.5-6.2 5-2.5 3.8-8.8 1.2-6.2-2.5-3.8 0-5-2.5-2.6-3.7z"/>
+            </svg>
+            <svg class="absolute bottom-3 right-3 w-10 h-10 text-purple-300/70 pointer-events-none rotate-180" viewBox="0 0 64 64" fill="currentColor">
+                <path d="M14 28c-4-6 2-14 8-10 2-6 12-6 12 2 6-2 10 6 4 10 4 6-4 12-10 8-4 6-14 2-10-4-6 0-8-4-4-6z" opacity="0.45"/>
+                <path d="M22 36c-2.5-3.8 1.2-8.8 5-6.2 1.2-3.8 7.5-3.8 7.5 1.2 3.8-1.2 6.2 3.8 2.5 6.2 2.5 3.8-2.5 7.5-6.2 5-2.5 3.8-8.8 1.2-6.2-2.5-3.8 0-5-2.5-2.6-3.7z"/>
+            </svg>
+
+            <!-- Encabezado de la carta -->
+            <div class="text-center border-b border-pink-200/80 pb-4 mb-4 shrink-0">
+                <span id="letter-badge" class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-semibold tracking-wider uppercase mb-2">
+                    Nuestro Tercer Mes 💜💖
+                </span>
+                <h2 id="letter-title" class="font-handwriting text-3xl sm:text-4xl text-purple-950 font-bold leading-tight">
+                    ¡Feliz tercer mes de novias, mi vida! 💜💖
+                </h2>
+            </div>
+
+            <!-- Cuerpo de la carta -->
+            <div id="letter-body" class="letter-scroll overflow-y-auto pr-2 space-y-4 font-serif-letter text-gray-800 text-sm sm:text-base leading-relaxed text-left">
+                <p>
+                    No puedo creer que ya pasaron tres meses 🥰, contigo el tiempo se me sigue yendo volando y cada día a tu lado me hace sentir la persona más afortunada del mundo 🥹. Sé que estas últimas semanas han estado pesadas y que a veces pasamos por días complicados, pero quiero que sepas que nada de eso cambia lo mucho que te amo ni lo segura que estoy de que te elijo todos los días 💜💜.
+                </p>
+                <p>
+                    Perdón si a veces te hago enojar, te estreso o reacciono mal, pero me esfuerzo todos los días por ser una mejor persona y una mejor pareja para ti, porque te quiero a mi lado y quiero ser ese lugar de paz que te mereces en medio de todo. Acuérdate siempre que no tienes que cargar tus miedos ni tus inseguridades tú sola; cuando sientas que algo te pesa o que dudas de ti, dímelo, porque para eso soy tu pareja, para apoyarte en todo y enfrentarlo juntas.
+                </p>
+                <p>
+                    Gracias por cada risa, por las pláticas, por la confianza tan bonita que me das y por dejarme disfrutar de tus abrazos y tus besos que tanto me gustan. No importa la situación que venga, aquí estoy contigo siempre.
+                </p>
+            </div>
+
+            <!-- Firma -->
+            <div class="mt-5 pt-4 border-t border-pink-200/60 text-right shrink-0">
+                <p id="letter-signature" class="font-handwriting text-2xl sm:text-3xl text-pink-600 font-bold leading-snug">
+                    Te amo con todo mi corazón, Heidi 💜💖
+                </p>
+                <p class="font-serif-letter italic text-xs sm:text-sm text-purple-800/90 mt-1">
+                    Gracias por elegirme, amor.
+                </p>
+            </div>
+
+            <!-- Botón para guardar la carta de nuevo en el sobre -->
+            <div class="mt-5 flex justify-center shrink-0">
+                <button id="close-letter-btn" type="button"
+                    class="flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white text-xs sm:text-sm font-semibold shadow-md hover:shadow-lg transition-all active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="20" height="16" x="2" y="4" rx="2"/>
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                    </svg>
+                    <span>Guardar en el sobre</span>
+                </button>
+            </div>
+        </article>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const envelope = document.getElementById('envelope');
+            const letterModal = document.getElementById('letter-modal');
+            const closeLetterBtn = document.getElementById('close-letter-btn');
+            const particlesContainer = document.getElementById('particles-container');
+
+            let isOpen = false;
+
+            // Generar partículas flotantes suaves en el fondo morado
+            function createBackgroundParticles() {
+                const symbols = ['♥', '💜', '💖', '✨'];
+                const count = 24;
+
+                for (let i = 0; i < count; i++) {
+                    const span = document.createElement('span');
+                    span.className = 'floating-particle';
+                    span.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                    
+                    const left = Math.random() * 100;
+                    const duration = 9 + Math.random() * 12;
+                    const delay = Math.random() * 10;
+                    const size = 12 + Math.random() * 15;
+
+                    span.style.left = `${left}vw`;
+                    span.style.fontSize = `${size}px`;
+                    span.style.color = Math.random() > 0.4 ? '#f8a5c2' : '#d8b4fe';
+                    span.style.animationDuration = `${duration}s`;
+                    span.style.animationDelay = `-${delay}s`;
+
+                    particlesContainer.appendChild(span);
+                }
+            }
+
+            // Efecto de lluvia/explosión de corazoncitos morados y rosas al abrir el sobre
+            function triggerHeartBurst() {
+                const rect = envelope.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const heartSymbols = ['💜', '💖', '💗', '💕', '❤'];
+
+                for (let i = 0; i < 22; i++) {
+                    const heart = document.createElement('div');
+                    heart.className = 'burst-heart';
+                    heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                    heart.style.left = `${centerX}px`;
+                    heart.style.top = `${centerY}px`;
+                    heart.style.fontSize = `${16 + Math.random() * 16}px`;
+
+                    const angle = (Math.PI * 2 * i) / 22 + (Math.random() * 0.4 - 0.2);
+                    const distance = 95 + Math.random() * 150;
+                    const tx = Math.cos(angle) * distance;
+                    const ty = Math.sin(angle) * distance - 45;
+                    const rot = (Math.random() - 0.5) * 90;
+
+                    heart.style.setProperty('--tx', `${tx}px`);
+                    heart.style.setProperty('--ty', `${ty}px`);
+                    heart.style.setProperty('--rot', `${rot}deg`);
+
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 1450);
+                }
+            }
+
+            // Abrir el sobre y mostrar la carta
+            function openEnvelope() {
+                if (isOpen) return;
+                isOpen = true;
+                envelope.classList.add('is-open');
+                triggerHeartBurst();
+
+                setTimeout(() => {
+                    letterModal.classList.add('active');
+                    letterModal.setAttribute('aria-hidden', 'false');
+                }, 650);
+            }
+
+            // Cerrar la carta y guardarla de vuelta en el sobre
+            function closeEnvelope() {
+                if (!isOpen) return;
+                letterModal.classList.remove('active');
+                letterModal.setAttribute('aria-hidden', 'true');
+
+                setTimeout(() => {
+                    envelope.classList.remove('is-open');
+                    isOpen = false;
+                }, 380);
+            }
+
+            // Eventos de interacción
+            envelope.addEventListener('click', openEnvelope);
+            envelope.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openEnvelope();
+                }
+            });
+
+            closeLetterBtn.addEventListener('click', closeEnvelope);
+
+            // Permitir cerrar tocando fuera del papel
+            letterModal.addEventListener('click', (e) => {
+                if (e.target === letterModal) {
+                    closeEnvelope();
+                }
+            });
+
+            createBackgroundParticles();
+        });
+    </script>
+</body>
+</html>
